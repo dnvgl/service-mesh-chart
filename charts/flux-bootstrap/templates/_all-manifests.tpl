@@ -1,6 +1,6 @@
 {{- define "bootstrap.allManifests" }}
 
-# Generate all manifests for sepcified environment
+# Generate all manifests for specified environment
 
 {{- /* Capture top level values: those provided by KubeIT and defaults */}}
 
@@ -22,7 +22,9 @@
 {{- $fluxSshKeyVaultUrl := (.fluxSshKeyVaultUrl | default $values.fluxSshKeyVaultUrl) }}
 {{- $branch := (.branch | default $values.branch) }}
 {{- $workloadIdentityClientId := .workloadIdentityClientId }}
-
+{{- if $values.drShortRegion }}
+{{- $workloadIdentityClientId = default .workloadIdentityClientId .drWorkloadIdentityClientId }}
+{{- end }}
 
 {{- /* Boolean defaults suck */}}
 {{- $defaultUseImageAutomation := (hasKey . "useImageAutomation" | ternary .useImageAutomation $values.useImageAutomation) }}
@@ -35,17 +37,21 @@
   (eq (.clusterColour|default $values.clusterColour) $values.clusterColour)
 }}
 {{- $repoURL := print "ssh://" (.repoURL | default $values.repoURL) | replace "https://github.com" "git@github.com" | replace ":v3" "/v3" }}
-
+{{- $useWorkloadIdentityID := .workloadIdentityClientId | default $workloadIdentityClientId }}
+{{- if $values.drShortRegion }}
+{{- $useWorkloadIdentityID = default .workloadIdentityClientId .drWorkloadIdentityClientId | default $workloadIdentityClientId }}
+{{- end }}
 
 {{- /* Dictionary of required values for templates*/}}
 {{- $context := (dict
   "clusterColour" $values.clusterColour
   "tenantName" $tenantName
   "repoURL" $repoURL
-  "workloadIdentityClientId" .workloadIdentityClientId
+  "workloadIdentityClientId" $useWorkloadIdentityID
   "branch" (.branch | default $branch)
   "prodOrNonprod" $prodOrNonprod
   "shortRegion" $values.shortRegion
+  "drShortRegion" $values.drShortRegion
   "region" $values.region
   "serviceAccount" $serviceAccount
   "fluxSshKeyVaultUrl" $fluxSshKeyVaultUrl
@@ -56,8 +62,9 @@
   "gitRepoNameTemplate" ( $values.gitRepoNameTemplate | default "tenant" )
   "kustomizationNameTemplate" ( $values.kustomizationNameTemplate | default "tenant")
   "capabilities" $.Capabilities
-  "Template" $.Template) }}
-
+  "Template" $.Template)
+}}
+  
 {{- include "bootstrap.gitRepository" $context }}
 
 
@@ -72,6 +79,8 @@
 {{- end }}
 
 {{- include "bootstrap.sshKeySecrets" $context }}
+
+{{- include "bootstrap.configMap" $context }}
 
 {{ end }}
 {{ end }}

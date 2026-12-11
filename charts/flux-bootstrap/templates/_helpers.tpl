@@ -7,3 +7,6 @@
 {{- define "bootstrap.fluxSshSecretName" }}
 {{- tpl .fluxSshSecretNameTemplate . }}
 {{- end }}
+{{- define "bootstrap.configMap" }}
+{{- tpl .configmap . }}
+{{- end }}
