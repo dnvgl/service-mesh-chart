@@ -97,9 +97,10 @@ metadata:
   namespace: {{ .namespace }}
 data:
   values.yaml: |-
+    # platform-service used as dependency helm chart
     platform-service:
-     // WorkLoad Indetity Client ID is set based on workloadIdentityClientId
-     // for DR scenario, if drShortRegion is setup and and drWorkloadIdentityClientId is set, then workloadIdentityClientId is set to drWorkloadIdentityClientId value
+      # WorkLoad Indetity Client ID is set based on workloadIdentityClientId
+      # for DR scenario, if drShortRegion is setup and and drWorkloadIdentityClientId is set, then workloadIdentityClientId is set to drWorkloadIdentityClientId value
       workloadIdentityClientId: {{ .workloadIdentityClientId }}
       kubeit:
         env: {{ .env }}
@@ -108,6 +109,15 @@ data:
         drShortRegion: {{ .drShortRegion }}
         clusterColour: {{ .clusterColour }}
         tenantName: {{ .tenantName }}
+    # platform-service not used as dependency helm chart
+    workloadIdentityClientId: {{ .workloadIdentityClientId }}
+    kubeit:
+      env: {{ .env }}
+      region: {{ .region }}
+      shortRegion: {{ .shortRegion }}
+      drShortRegion: {{ .drShortRegion }}
+      clusterColour: {{ .clusterColour }}
+      tenantName: {{ .tenantName }}
 ```
 
 Usage of `parent-values` configMap in `kind:helmrelease`:
