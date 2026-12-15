@@ -18,4 +18,14 @@ data:
   {{- end }}
         clusterColour: {{ .clusterColour }}
         tenantName: {{ .tenantName }}
+    workloadIdentityClientId: {{ .workloadIdentityClientId }}
+    kubeit:
+      env: {{ .prodOrNonprod }}
+      region: {{ .region }}
+      shortRegion: {{ .shortRegion }}
+{{- if .drShortRegion }}
+      drShortRegion: {{ .drShortRegion }}
+{{- end }}
+      clusterColour: {{ .clusterColour }}
+      tenantName: {{ .tenantName }}
 {{- end }}
