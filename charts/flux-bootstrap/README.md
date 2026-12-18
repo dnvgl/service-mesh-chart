@@ -47,32 +47,46 @@ dnsDomain: "kubeit.dnv.com"
 clusterSubdomain: "nonprod002"
 clusterColour: "blue"
 ingressType: "internal"
-shortRegion: eus2
+shortRegion: eus2               # it would be kept original value even for DR scenario, it decides which applications should be boostraped
+drShortRegion: swc              # optional, it is set only for DR scenario when the cluster is deployed in DR region different than the original region
 tenantName: <tenant>
 targetRevision: main
 repoURL: <repoUrl>
 networkPlugin: azure
 tenantMultiRegion: false
 managementNamespace: "management-<tenant>"
-workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx
 
 ## Flux-bootstrap values
 pathTemplate: "{{ print `./gitops/` .prodOrNonprod `/` .namespace }}"
 
 ## Tenant environment values
 nonprod:
+  workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx     # optional
+  drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional, it would be used if drShortRegion is set
   environments:
   - namespace: spi-dev
     shortRegion: eus2
     clusterColour: green
+    workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional if set on whole nonprod level
+    drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx # optional, it would be used if drShortRegion is set
 
 prod:
+  workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx     # optional
+  drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional, it would be used if drShortRegion is set
   environments:
   - namespace: spi-prod
     shortRegion: eus2
     clusterColour: blue
-
+    workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional if set on whole prod level
+    drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx # optional, it would be used if drShortRegion is set
 ```
+
+`workloadIdentityClientId` must be set on `nonprod`/`prod` level or on each environment level.
+Value on environment level will override the value set on `nonprod`/`prod` level.
+
+`drWorkloadIdentityClientId` may be set set on `nonprod`/`prod` level or on each environment level.
+It will be used if `drShortRegion` is set.
+Value on environment level will override the value set on `nonprod`/`prod` level.
 
 ## Template Structure
 
@@ -82,3 +96,56 @@ The main template file `all-manifests.tpl` includes the following section:
 2. Environment-Specific Values: Adjusts scope based on the environment (prod or nonprod)
 3. Sub-templates: Includes sub-templates such as gitRepository, kustomization, serviceMeshChartHelmRepository, imageAutomation and sshKeySecrets
 
+## Parent values passed to platform-service chart
+
+Starting from version 0.4.0, the Flux Bootstrap Chart passes the following values to the platform-service chart as `parent-values` configMap:
+
+```yaml
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: parent-values
+  namespace: {{ .namespace }}
+data:
+  values.yaml: |-
+    # platform-service used as dependency helm chart
+    platform-service:
+      # WorkLoad Indetity Client ID is set based on workloadIdentityClientId
+      # for DR scenario, if drShortRegion is setup and and drWorkloadIdentityClientId is set, then workloadIdentityClientId is set to drWorkloadIdentityClientId value
+      workloadIdentityClientId: {{ .workloadIdentityClientId }}
+      kubeit:
+        env: {{ .env }}
+        region: {{ .region }}
+        shortRegion: {{ .shortRegion }}
+        drShortRegion: {{ .drShortRegion }}
+        clusterColour: {{ .clusterColour }}
+        tenantName: {{ .tenantName }}
+    # platform-service not used as dependency helm chart
+    workloadIdentityClientId: {{ .workloadIdentityClientId }}
+    kubeit:
+      env: {{ .env }}
+      region: {{ .region }}
+      shortRegion: {{ .shortRegion }}
+      drShortRegion: {{ .drShortRegion }}
+      clusterColour: {{ .clusterColour }}
+      tenantName: {{ .tenantName }}
+```
+
+Usage of `parent-values` configMap in `kind:helmrelease`:
+
+```yaml
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: example-api
+  namespace: <tenant namespace>
+spec:
+...
+  valuesFrom:
+    - kind: ConfigMap
+      name: parent-values
+      optional: true         # do not fail if the configmap is not found
+```
+
+`spec.valuesFrom` has lower precedence than values defined in the HelmRelease `spec.values`.
