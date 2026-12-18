@@ -30,6 +30,15 @@ entries:
     version: 1.0.7
   flux-bootstrap:
   - apiVersion: v2
+    created: "2026-12-18T12:30:28.347750836Z"
+    description: A Helm chart for Kubernetes
+    digest: c1f7944f7c003816351fd37195ad538df128ec3a2fe52c190c4377cf6b206e94
+    name: flux-bootstrap
+    type: library
+    urls:
+    - https://github.com/dnvgl/service-mesh-chart/releases/download/flux-bootstrap-0.4.0/flux-bootstrap-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-08-26T04:57:52.514341992Z"
     description: A Helm chart for Kubernetes
