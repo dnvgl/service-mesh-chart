@@ -82,8 +82,11 @@ prod:
 ```
 
 `workloadIdentityClientId` must be set on `nonprod`/`prod` level or on each environment level.
+Value on environment level will override the value set on `nonprod`/`prod` level.
 
-`drWorkloadIdentityClientId` set on each environment level will override the value set on `nonprod`/`prod` level.
+`drWorkloadIdentityClientId` may be set set on `nonprod`/`prod` level or on each environment level.
+It will be used if `drShortRegion` is set.
+Value on environment level will override the value set on `nonprod`/`prod` level.
 
 ## Template Structure
 
