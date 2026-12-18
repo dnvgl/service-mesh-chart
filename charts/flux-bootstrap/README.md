@@ -47,34 +47,43 @@ dnsDomain: "kubeit.dnv.com"
 clusterSubdomain: "nonprod002"
 clusterColour: "blue"
 ingressType: "internal"
-shortRegion: eus2
-drShortRegion: swc # optional
+shortRegion: eus2               # it would be kept original value even for DR scenario, it decides which applications should be boostraped
+drShortRegion: swc              # optional, it is set only for DR scenario when the cluster is deployed in DR region different than the original region
 tenantName: <tenant>
 targetRevision: main
 repoURL: <repoUrl>
 networkPlugin: azure
 tenantMultiRegion: false
 managementNamespace: "management-<tenant>"
-workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx
-drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx # optional
 
 ## Flux-bootstrap values
 pathTemplate: "{{ print `./gitops/` .prodOrNonprod `/` .namespace }}"
 
 ## Tenant environment values
 nonprod:
+  workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx     # optional
+  drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional, it would be used if drShortRegion is set
   environments:
   - namespace: spi-dev
     shortRegion: eus2
     clusterColour: green
+    workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional if set on whole nonprod level
+    drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx # optional, it would be used if drShortRegion is set
 
 prod:
+  workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx     # optional
+  drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional, it would be used if drShortRegion is set
   environments:
   - namespace: spi-prod
     shortRegion: eus2
     clusterColour: blue
-
+    workloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx   # optional if set on whole prod level
+    drWorkloadIdentityClientId: xxxx-xxx-xxx-xxxx-xxxx # optional, it would be used if drShortRegion is set
 ```
+
+`workloadIdentityClientId` must be set on `nonprod`/`prod` level or on each environment level.
+
+`drWorkloadIdentityClientId` set on each environment level will override the value set on `nonprod`/`prod` level.
 
 ## Template Structure
 
